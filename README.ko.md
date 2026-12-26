@@ -39,6 +39,7 @@ Ossp/
 │       ├── pages/                        # Home, Level, Game, Result 페이지
 │       ├── components/Layout.jsx         # 헤더, 메뉴, 게임 방법 창
 │       ├── components/Hand.jsx           # 손 모양 그림 (SVG, 8가지)
+│       ├── components/Elder.jsx          # 첫 화면의 어르신 그림 (SVG)
 │       ├── components/Spark.jsx          # 맞혔을 때 불꽃 효과
 │       ├── hooks/useMediaPipeHands.js    # 웹캠 + MediaPipe 처리
 │       ├── lib/gestures.js               # 규칙 기반 제스처 분류

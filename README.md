@@ -4,7 +4,7 @@
 
 **Copy the hand on the screen. That's the whole game.**
 
-A webcam game that gives older adults a minute of finger and memory exercise, with a model that learned to read their hands.
+A one-minute hand exercise for older adults, made for dementia prevention and cognitive training. The model behind it learned to read their hands.
 
 ![React](https://img.shields.io/badge/React_18-20232A?logo=react&logoColor=61DAFB)
 ![YOLOv10n](https://img.shields.io/badge/YOLOv10n-in_the_browser-2F6BFF)
@@ -23,7 +23,7 @@ A webcam game that gives older adults a minute of finger and memory exercise, wi
 
 ## In Short
 
-Moving each finger on purpose is a common exercise for keeping the mind active. HandSpark turns it into a game that needs only a webcam: see a hand, make the same shape, move on.
+Hand exercises are a familiar part of dementia prevention and cognitive training. HandSpark turns them into a game for older adults, including people with dementia, that needs only a webcam: see a hand, make the same shape, move on.
 
 The hard part was **reading older hands**. A model trained only on public photos scored 0.99 on those photos but **0.43** on photos we collected ourselves, many of them of older adults' hands. After training on our own photos it reached **0.87**.
 
@@ -35,7 +35,7 @@ The hard part was **reading older hands**. A model trained only on public photos
 
 | Home | Pick a level | Result |
 |---|---|---|
-| <img src="assets/home.png" alt="Home screen with a drawn thumbs-up hand"> | <img src="assets/levels.png" alt="Three levels: one hand basics, one hand advanced, two hands"> | <img src="assets/result.png" alt="Result screen: four of five hands correct, with the time for each"> |
+| <img src="assets/home.png" alt="Home screen with a smiling older woman holding up an open hand"> | <img src="assets/levels.png" alt="Three levels: one hand basics, one hand advanced, two hands"> | <img src="assets/result.png" alt="Result screen: four of five hands correct, with the time for each"> |
 
 1. Pick a level. The clock starts only after the camera and model are ready and a 3, 2, 1 count.
 2. Copy the drawn hand. You have 10 seconds for each of five hands.
@@ -48,7 +48,7 @@ The hard part was **reading older hands**. A model trained only on public photos
 | 2. One hand, harder | OK, rock, call, three with the thumb |
 | 3. Two hands | Two different shapes at once, such as palm + fist |
 
-**Made for older players:** large text, one thing to do per screen, a drawing for every shape, no scolding when time runs out, and plain help when the camera is blocked.
+**Made for older players:** large text, one thing to do per screen, a drawing for every shape, no scolding when time runs out, plain help when the camera is blocked, and today's date on the first screen.
 
 ## How It Works
 
@@ -111,7 +111,7 @@ http://localhost:5173/game?level=1&model=2&debug
 
 - **Small test set.** 78 photos, from the same shoots as the training photos, and also used to pick the best checkpoint. New people and rooms will likely score lower.
 - **"Call" differs.** In our photos it is mostly a raised little finger. In HaGRID, and in the game's drawing, the thumb is out too. This makes the first model look worse on that shape.
-- **Not a medical tool.** We did not test whether the game improves memory or prevents dementia.
+- **Not a medical tool.** We did not test whether the game improves memory or prevents dementia. Ten seconds per hand may also be short for some players.
 
 ## Team
 

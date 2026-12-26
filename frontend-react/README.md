@@ -20,6 +20,7 @@ The camera only works on `localhost` or over HTTPS. MediaPipe and the ONNX runti
 |---|---|
 | `src/pages/` | Home, level, game and result screens |
 | `src/components/Hand.jsx` | Draws the eight hand shapes and moves between them |
+| `src/components/Elder.jsx` | The older woman on the home screen |
 | `src/components/Layout.jsx` | Header, menu and the how-to-play window |
 | `src/data/missions.js` | Hand names, instructions and levels |
 | `src/hooks/useMediaPipeHands.js` | Webcam and hand joints |
