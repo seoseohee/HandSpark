@@ -1,102 +1,77 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Header, BottomNav, Icon } from "../components/Layout.jsx";
+import { Check } from "lucide-react";
+import { Header } from "../components/Layout.jsx";
+import Hand, { HandPair } from "../components/Hand.jsx";
+import Spark from "../components/Spark.jsx";
+import { loadResult } from "../lib/record.js";
 
 function formatElapsed(seconds) {
-  const s = Math.max(0, Number(seconds) || 0);
+  const s = Math.max(0, Math.round(Number(seconds) || 0));
   const m = Math.floor(s / 60);
-  const rest = s % 60;
-  return m > 0 ? `${m}분 ${rest}초` : `${rest}초`;
+  return m > 0 ? `${m}분 ${s % 60}초` : `${s}초`;
+}
+
+function headline(correct, total) {
+  if (correct === total) return ["다섯 개 모두 맞혔어요!", "손도 머리도 잘 깨어 있네요."];
+  if (correct >= total / 2) return [`${total}개 중 ${correct}개 맞혔어요`, "잘하셨어요. 한 번 더 하면 더 빨라집니다."];
+  if (correct > 0) return [`${total}개 중 ${correct}개 맞혔어요`, "손목까지 카메라에 보이게 하면 더 잘 알아봅니다."];
+  return ["이번에는 맞힌 손이 없어요", "밝은 곳에서 손목까지 보이게 하고 다시 해 보세요."];
 }
 
 export default function Result() {
   const navigate = useNavigate();
-  const [result, setResult] = useState(null);
+  const [r] = useState(loadResult);
 
-  useEffect(() => {
-    try {
-      setResult(JSON.parse(localStorage.getItem("handSparkLastResult")));
-    } catch {
-      setResult(null);
-    }
-  }, []);
+  if (!r) {
+    return (
+      <div className="page">
+        <Header active="result" />
+        <main className="result-main empty">
+          <div className="disc"><Hand shape="palm" /></div>
+          <h1>아직 기록이 없어요</h1>
+          <p className="lead">게임을 한 번 하면 여기에 결과가 남습니다.</p>
+          <button className="btn btn-main" onClick={() => navigate("/level")}>게임 시작</button>
+        </main>
+      </div>
+    );
+  }
 
-  const r = result || { total: 0, correct: 0, averageReaction: 0, elapsedSeconds: 0 };
-  const total = Number(r.total) || 0;
-  const correct = Number(r.correct) || 0;
-  const accuracy = total ? Math.round((correct / total) * 100) : 0;
-
-  const vibrate = () => window.navigator.vibrate && window.navigator.vibrate(20);
-
+  const [title, lead] = headline(r.correct, r.total);
   return (
-    <>
-      <Header back />
-      <main className="page-main">
-        <div className="result-main">
-          <section className="congrats-section">
-            <div className="emoji-circle">
-              <span style={{ fontSize: 64 }}>👍</span>
-            </div>
-            <h2 className="congrats-title">
-              {total ? (
-                <>훌륭해요!<br />오늘 최고예요!</>
-              ) : (
-                <>아직 기록이 없어요.<br />게임을 먼저 해볼까요?</>
-              )}
-            </h2>
-          </section>
+    <div className="page">
+      <Header active="result" />
+      <main className="result-main">
+        <h1>{title}</h1>
+        <p className="lead">{lead}</p>
 
-          <div className="result-card">
-            <div className="score-row">
-              <span className="score-label">정답 수</span>
-              <span className="score-value">
-                {total}문제 중{" "}
-                <span style={{ color: "#D32F2F", textDecoration: "underline" }}>
-                  {correct}문제
-                </span>
-              </span>
-            </div>
+        {Array.isArray(r.rounds) && (
+          <ol className="cards">
+            {r.rounds.map((c, i) => (
+              <li key={i} className={c.ok ? "ok" : "miss"}>
+                <div className="disc">
+                  {c.ok && <Spark />}
+                  <HandPair hands={c.hands} />
+                  {c.ok && <span className="badge"><Check strokeWidth={4} aria-label="맞힘" /></span>}
+                </div>
+                <strong>{c.name}</strong>
+                <span>{c.ok ? `${c.seconds.toFixed(1)}초` : "시간 초과"}</span>
+              </li>
+            ))}
+          </ol>
+        )}
 
-            <div className="stats-list">
-              <div className="stat-item">
-                <Icon name="task_alt" size={32} />
-                <div>
-                  <p className="stat-label">정답률</p>
-                  <p className="stat-value">{accuracy}%</p>
-                </div>
-              </div>
-              <div className="stat-item">
-                <Icon name="timer" size={32} />
-                <div>
-                  <p className="stat-label">평균 반응속도</p>
-                  <p className="stat-value">
-                    {r.averageReaction ? Number(r.averageReaction).toFixed(1) + "초" : "-"}
-                  </p>
-                </div>
-              </div>
-              <div className="stat-item">
-                <Icon name="schedule" size={32} />
-                <div>
-                  <p className="stat-label">소요 시간</p>
-                  <p className="stat-value">{formatElapsed(r.elapsedSeconds)}</p>
-                </div>
-              </div>
-            </div>
-          </div>
+        <dl className="stats">
+          <div><dt>정답률</dt><dd>{Math.round((r.correct / r.total) * 100)}%</dd></div>
+          <div><dt>평균 반응 속도</dt><dd>{r.averageReaction ? `${Number(r.averageReaction).toFixed(1)}초` : "없음"}</dd></div>
+          <div><dt>걸린 시간</dt><dd>{formatElapsed(r.elapsedSeconds)}</dd></div>
+        </dl>
 
-          <div className="result-actions">
-            <button className="btn-retry" onClick={() => { vibrate(); navigate("/game"); }}>
-              <Icon name="refresh" size={32} />
-              다시 하기
-            </button>
-            <button className="btn-home" onClick={() => { vibrate(); navigate("/"); }}>
-              <Icon name="home" size={32} />
-              홈으로
-            </button>
-          </div>
+        <div className="actions">
+          <button className="btn btn-main" onClick={() => navigate("/game?level=" + (r.level || 1))}>다시 하기</button>
+          <button className="btn btn-sub" onClick={() => navigate("/level")}>다른 단계 하기</button>
         </div>
       </main>
-      <BottomNav active="result" />
-    </>
+    </div>
   );
 }

@@ -5,6 +5,7 @@ import { classifyHand } from "../lib/gestures.js";
  * 웹캠 + MediaPipe Hands 처리. 그리기는 하지 않고,
  * 매 프레임 { gestures, landmarks }를 onResults로 전달한다.
  * (랜드마크/박스 렌더링은 Game 컴포넌트의 렌더 루프에서 담당)
+ * onStatus: "on" | "denied" | "busy" | "missing" | "unsupported" | "failed"
  */
 export function useMediaPipeHands({ videoRef, onResults, onStatus }) {
   const onResultsRef = useRef(onResults);
@@ -20,7 +21,7 @@ export function useMediaPipeHands({ videoRef, onResults, onStatus }) {
     let hands = null;
     let rafId = null;
     let active = true;
-    const status = (t) => onStatusRef.current && onStatusRef.current(t);
+    const status = (code) => onStatusRef.current && onStatusRef.current(code);
 
     function handleResults(results) {
       const landmarks = results.multiHandLandmarks || [];
@@ -40,10 +41,8 @@ export function useMediaPipeHands({ videoRef, onResults, onStatus }) {
     }
 
     function initHands() {
-      if (!window.Hands) {
-        status("손 인식 라이브러리를 불러오지 못해 수동 진행 모드입니다.");
-        return;
-      }
+      // MediaPipe는 손 관절을 그려 주기만 한다. 못 불러와도 판정(YOLO)은 그대로 된다.
+      if (!window.Hands) return;
       hands = new window.Hands({
         locateFile: (file) => "https://cdn.jsdelivr.net/npm/@mediapipe/hands/" + file,
       });
@@ -59,7 +58,7 @@ export function useMediaPipeHands({ videoRef, onResults, onStatus }) {
 
     async function start() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        status("이 브라우저는 카메라를 지원하지 않아요.");
+        status("unsupported");
         return;
       }
       try {
@@ -67,17 +66,12 @@ export function useMediaPipeHands({ videoRef, onResults, onStatus }) {
         if (!active) { stream.getTracks().forEach((t) => t.stop()); return; }
         video.srcObject = stream;
         await video.play().catch(() => {});
-        status("카메라 연결됨. 손 인식 준비 중...");
+        status("on");
         initHands();
       } catch (err) {
-        const name = err && err.name;
-        let msg = "카메라를 시작할 수 없어요. 수동 진행 모드입니다.";
-        if (name === "NotAllowedError") msg = "카메라 권한이 거부됨 → 주소창 카메라 아이콘에서 허용 후 새로고침.";
-        else if (name === "NotReadableError") msg = "다른 앱이 카메라 사용 중 → 종료 후 새로고침.";
-        else if (name === "NotFoundError") msg = "카메라를 찾을 수 없습니다.";
-        else if (name === "AbortError") msg = "카메라 요청이 중단됨 → 새로고침해 보세요.";
-        else if (name) msg = "카메라 오류(" + name + "). 수동 진행 모드입니다.";
-        status(msg);
+        if (!active) return;
+        const code = { NotAllowedError: "denied", NotReadableError: "busy", NotFoundError: "missing" };
+        status(code[err && err.name] || "failed");
         console.error("getUserMedia error:", err);
       }
     }

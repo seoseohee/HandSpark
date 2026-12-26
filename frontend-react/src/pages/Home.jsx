@@ -1,47 +1,49 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Header, BottomNav, Icon } from "../components/Layout.jsx";
+import { Header } from "../components/Layout.jsx";
+import Hand from "../components/Hand.jsx";
+import Spark from "../components/Spark.jsx";
+import { HANDS } from "../data/missions.js";
+import { loadResult } from "../lib/record.js";
+
+const SHOW = ["palm", "like", "three", "ok", "call", "fist", "rock", "three2"];
 
 export default function Home() {
   const navigate = useNavigate();
-  const [today, setToday] = useState("날짜 로딩 중...");
+  const [i, setI] = useState(0);
+  const [last] = useState(loadResult);
+  const today = new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" });
 
   useEffect(() => {
-    const now = new Date();
-    const options = { year: "numeric", month: "long", day: "numeric", weekday: "long" };
-    setToday(now.toLocaleDateString("ko-KR", options));
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => setI((n) => (n + 1) % SHOW.length), 2200);
+    return () => clearInterval(id);
   }, []);
 
   return (
-    <>
-      <Header />
-      <main className="page-main">
-        <div className="home-main">
-          <div className="logo-section">
-            <h1 className="app-title">Hand Spark</h1>
-            <p className="app-subtitle">손 모양을 따라해서 인지 건강을 지켜봐요.</p>
-          </div>
-
-          <div className="hero-box" />
-
-          <div className="action-buttons">
-            <button className="btn-red" onClick={() => navigate("/level")}>
-              <Icon name="play_circle" size={36} filled />
-              게임 시작
-            </button>
-            <button className="btn-outline" onClick={() => navigate("/result")}>
-              <Icon name="analytics" size={36} />
-              내 기록 보기
-            </button>
-          </div>
-
-          <div className="date-card">
-            <p className="date-text">{today}</p>
-            <p className="daily-message">오늘도 뇌를 깨워봐요!</p>
+    <div className="page">
+      <Header active="home" />
+      <main className="home-main">
+        <div className="home-text">
+          <p className="home-date">{today}</p>
+          <h1>손 모양을 따라 하며<br />머리를 깨워요</h1>
+          <p className="lead">카메라 앞에서 손 모양 다섯 개를 만들면 끝.<br />1분이면 됩니다.</p>
+          <div className="actions">
+            <button className="btn btn-main" onClick={() => navigate("/level")}>게임 시작</button>
+            {last && (
+              <button className="btn btn-sub" onClick={() => navigate("/result")}>
+                지난번 {last.total}개 중 {last.correct}개
+              </button>
+            )}
           </div>
         </div>
+        <div className="stage">
+          <div className="sun" />
+          <Spark key={i} />
+          <Hand shape={SHOW[i]} />
+          <p className="stage-name" aria-hidden="true">{HANDS[SHOW[i]].name}</p>
+        </div>
       </main>
-      <BottomNav active="home" />
-    </>
+    </div>
   );
 }
