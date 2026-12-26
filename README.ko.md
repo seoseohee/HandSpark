@@ -1,5 +1,9 @@
 # HandSpark — AI 손 제스처 인지훈련 게임
 
+> [English README](README.md)
+
+<img src="assets/play.gif" width="840" alt="게임 화면">
+
 웹캠 앞에서 손 모양을 따라 만들며 인지 건강을 지키는 시니어 친화 손 제스처 게임입니다.
 화면이 미션 손 모양을 제시하면, 웹캠이 손을 인식해 자동으로 정답을 판정하고
 정답률, 반응속도, 소요 시간을 기록해 인지 훈련을 도와줍니다.
@@ -33,10 +37,13 @@ Ossp/
 │   └── src/
 │       ├── App.jsx                       # 라우팅 (/, /level, /game, /result)
 │       ├── pages/                        # Home, Level, Game, Result 페이지
-│       ├── components/Layout.jsx         # 헤더, 하단 내비게이션
+│       ├── components/Layout.jsx         # 헤더, 메뉴, 게임 방법 창
+│       ├── components/Hand.jsx           # 손 모양 그림 (SVG, 8가지)
+│       ├── components/Spark.jsx          # 맞혔을 때 불꽃 효과
 │       ├── hooks/useMediaPipeHands.js    # 웹캠 + MediaPipe 처리
 │       ├── lib/gestures.js               # 규칙 기반 제스처 분류
 │       ├── lib/yolo.js                   # onnxruntime-web YOLO 추론
+│       ├── lib/record.js                 # 결과·레벨 저장 (localStorage)
 │       └── data/missions.js             # 레벨별 미션 데이터
 │
 ├── model/
@@ -64,10 +71,11 @@ Ossp/
 
 ## 게임 방법
 
-1. 홈에서 게임 시작 → 레벨 선택 (기본값 Lv.2)
-2. 화면 상단의 미션 손 모양을 웹캠 앞에서 따라 만듭니다.
-3. 손 모양이 인식되면 자동으로 다음 문제로 넘어갑니다.
-4. 제한 시간(10초) 안에 5문제를 마치면 결과 화면에서 통계를 확인할 수 있습니다.
+1. 홈에서 게임 시작 → 단계 선택 (처음에는 1단계, 다음부터는 마지막에 고른 단계)
+2. 카메라와 모델이 준비되면 3, 2, 1을 세고 시작합니다.
+3. 화면의 손 그림을 웹캠 앞에서 따라 만듭니다. 한 문제에 10초씩, 모두 5문제입니다.
+4. 손 모양이 인식되면 자동으로 다음 문제로 넘어갑니다.
+5. 결과 화면에서 문제별 결과와 반응 속도를 확인합니다.
 
 ### 레벨 구성
 
@@ -120,7 +128,7 @@ npm run dev
 ```
 
 첫 실행 시 onnxruntime-web의 wasm과 모델 파일(약 9MB)을 받느라 몇 초 걸릴 수 있습니다.
-미션 라벨에 `YOLO ✓`가 표시되면 모델이 준비된 상태입니다.
+준비되는 동안에는 안내 문구가 나오고, 시간은 가지 않습니다.
 
 ### 모델 전환 (stage1 / stage2)
 
@@ -128,6 +136,8 @@ npm run dev
 
 http://localhost:5173/game?level=2          # stage1 (기본)
 http://localhost:5173/game?level=2&model=2  # stage2 (자체 데이터 추가)
+
+주소에 `&debug`를 붙이면 지금 쓰는 모델과 인식 결과가 화면 왼쪽 위에 나옵니다.
 
 모델을 바꾼 뒤에는 브라우저를 하드 리프레시(Ctrl+Shift+R)해야 새 모델이 로드됩니다.
 
@@ -150,7 +160,7 @@ http://localhost:5173/game?level=2&model=2  # stage2 (자체 데이터 추가)
 | 키 | 내용 |
 |----|------|
 | `handSparkLevel` | 마지막으로 선택한 레벨 |
-| `handSparkLastResult` | 최근 게임 결과 (레벨, 정답 수, 소요 시간, 평균 반응속도) |
+| `handSparkLastResult` | 최근 게임 결과 (레벨, 정답 수, 소요 시간, 평균 반응속도, 문제별 결과) |
 
 ---
 
@@ -166,6 +176,6 @@ http://localhost:5173/game?level=2&model=2  # stage2 (자체 데이터 추가)
 
 | 역할 | 이름 | 담당 |
 |------|------|------|
-| 팀장 | 안서희 (2414784) | 프론트엔드·게임 로직·전체 통합 (React/Vite 앱·라우팅, 웹캠·MediaPipe 연동, 미션 데이터·생성 로직, 정답 판정(쿨다운/타이머), onnxruntime-web YOLO 통합, 결과 통계·localStorage) |
-| 팀원 | 김리원 (2415145) | UI·AI 모델·데이터 (데이터 수집·Roboflow 라벨링·전처리, HaGRID 8클래스 stage1 학습, .pt→.onnx 변환, 시니어 친화 UI, 랜드마크·박스 렌더링) |
-| 팀원 | 박현아 (2413151) | AI 모델·데이터 (데이터 수집·Roboflow 라벨링, 자체 데이터 통합 stage2 파인튜닝, freeze 등 추가 실험·성능 비교 분석) |
+| 팀장 | 안서희 | 프론트엔드·게임 로직·전체 통합 (React/Vite 앱·라우팅, 웹캠·MediaPipe 연동, 미션 데이터·생성 로직, 정답 판정(쿨다운/타이머), onnxruntime-web YOLO 통합, 결과 통계·localStorage) |
+| 팀원 | 김리원 | UI·AI 모델·데이터 (데이터 수집·Roboflow 라벨링·전처리, HaGRID 8클래스 stage1 학습, .pt→.onnx 변환, 시니어 친화 UI, 랜드마크·박스 렌더링) |
+| 팀원 | 박현아 | AI 모델·데이터 (데이터 수집·Roboflow 라벨링, 자체 데이터 통합 stage2 파인튜닝, freeze 등 추가 실험·성능 비교 분석) |
