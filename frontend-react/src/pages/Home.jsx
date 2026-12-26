@@ -38,7 +38,7 @@ export default function Home() {
           </div>
         </div>
         <div className="stage">
-          <div className="sun" />
+          <div className="ring" />
           <Spark key={i} />
           <Hand shape={SHOW[i]} />
           <p className="stage-name" aria-hidden="true">{HANDS[SHOW[i]].name}</p>
